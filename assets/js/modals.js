@@ -803,7 +803,6 @@
             var lo = API().money.minDepositUsd();
             return method('mpesa', 'phone', 'M-Pesa',
                 'Instant · USD ' + F().count(lo) + ' - ' + F().count(1200)) +
-              (cardOn() ? method('card', 'card', 'Card', 'Visa · Mastercard') : '') +
               method('usdt', 'coin', 'USDT', 'TRC-20 only');
           }
         },
