@@ -86,8 +86,7 @@
       targets: ['#panel', '#modeSeg'],
       icon: 'sliders',
       title: 'Set your stake and trade',
-      body: 'Manual places a single trade. Auto keeps trading until it reaches your ' +
-        'target profit or stop loss. Set the stake, then press a side at the bottom.'
+      body: 'Set the stake, then press a side at the bottom to place a trade.'
     },
     {
       targets: ['.rail [data-open="verify"]', '#menuBtn'],

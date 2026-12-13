@@ -227,7 +227,7 @@
        min are USD, like S.stake. KSh 130 keeps the floor just over the
        one dollar the server takes. */
     var r = COUNTRIES.KE.rate;
-    return { step: 10, chips: [50, 100, 250, 500, 1000], start: 200 / r, min: 130 / r };
+    return { step: 10, chips: [200, 500, 1000, 2000, 5000], start: 200 / r, min: 200 / r };
   }
 
   /* What the stake field is denominated in, kept as a function so the

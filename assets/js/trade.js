@@ -29,7 +29,7 @@
        somebody arriving at a scanner-driven terminal is there to let it
        run, and defaulting to the mode that does nothing on its own made
        them set it up twice. */
-    mode: 'auto',           /* auto | manual */
+    mode: 'manual',         /* auto | manual. Auto UI is hidden for now (pesaflux-style) */
     error: null,
     run: null
   };
@@ -366,7 +366,7 @@
     /* The three targets are the rules an automated run stops on. In
        manual mode there is no run to stop, so they were three fields
        that did nothing sitting above the one control that does. */
-    var targets = S.mode === 'auto' ? targetsRow(auto) : '';
+    var targets = '';
 
     /* A ticket loaded from the scanner arrives with no card: the market,
        contract and digit it set are already on the screen. */
@@ -385,13 +385,6 @@
     html(el.panel,
       copyRow +
       scanRow +
-      '<div class="seg" id="modeSeg">' +
-        /* The label is wrapped because the capsule behind it is an
-           absolutely positioned pseudo-element, which would otherwise
-           paint over a bare text node. */
-        '<button data-mode="auto" class="' + (S.mode === 'auto' ? 'active' : '') + '"><span>Auto</span></button>' +
-        '<button data-mode="manual" class="' + (S.mode === 'manual' ? 'active' : '') + '"><span>Manual</span></button>' +
-      '</div>' +
       /* Stake first: it is the field that gets touched on every single
          trade, and it was below three that are set once and left. */
       '<div class="stake-block">' +
