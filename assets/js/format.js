@@ -16,10 +16,20 @@
 
      rate is display units per 1 USD, so 1 means "already USD" and the
      conversion is a no-op for anyone outside the countries we quote. */
-  var currency = 'USD';
-  var rate = 1;
+  /* Shillings on screen, dollars underneath. api.js sets the live rate
+     on boot through setDisplay; these are the same figures so nothing
+     flashes in dollars before it does. */
+  var currency = 'KES';
+  var rate = 129;
 
   function local(v) { return (+v || 0) * rate; }
+
+  /* KES is written KSh and goes in front, the way it is on a receipt.
+     Anything else (USDT on the chain rail) keeps its code after. */
+  function tag(figure, cur) {
+    cur = cur || currency;
+    return cur === 'KES' || cur === 'KSh' ? 'KSh ' + figure : figure + ' ' + cur;
+  }
 
   function nf(min, max) {
     return new Intl.NumberFormat(locale, { minimumFractionDigits: min, maximumFractionDigits: max });
@@ -53,29 +63,31 @@
     /* 1,250.00 USD. Takes USD and leaves it there: for the few figures
        that are quoted in dollars whatever the viewer's currency is, the
        stake among them. */
-    usd: function (v) { return n2.format(+v || 0) + ' USD'; },
-    usdAmount: function (v) { return n2.format(+v || 0); },
+    /* The names are historical: every figure is shown in shillings now,
+       so these convert like the rest. Kept so no caller has to change. */
+    usd: function (v) { return tag(n2.format(local(v))); },
+    usdAmount: function (v) { return n2.format(local(v)); },
 
-    /* 2,480.00 KES, currency after the figure, the way traders read it */
-    money: function (v, cur) { return n2.format(local(v)) + ' ' + (cur || currency); },
+    /* KSh 2,480.00 */
+    money: function (v, cur) { return tag(n2.format(local(v)), cur); },
 
     /* +12.40 / −3.05, always signed */
     signed: function (v) {
       var x = local(v);
       return (x > 0 ? '+' : x < 0 ? '−' : '') + n2.format(Math.abs(x));
     },
-    signedMoney: function (v, cur) { return F.signed(v) + ' ' + (cur || currency); },
-
-    /* Signed, in dollars, for the figures that sit beside a stake. */
-    signedUsd: function (v) {
-      var x = +v || 0;
-      return (x > 0 ? '+' : x < 0 ? '−' : '') + n2.format(Math.abs(x)) + ' USD';
+    signedMoney: function (v, cur) {
+      var x = local(v);
+      return (x > 0 ? '+' : x < 0 ? '−' : '') + tag(n2.format(Math.abs(x)), cur);
     },
+
+    /* Signed, for the figures that sit beside a stake. */
+    signedUsd: function (v) { return F.signedMoney(v); },
 
     /* Already in display units, formatted, never converted. Deposit and
        withdrawal sheets work in local money from the start. */
     localAmount: function (v) { return n2.format(+v || 0); },
-    localMoney: function (v, cur) { return n2.format(+v || 0) + ' ' + (cur || currency); },
+    localMoney: function (v, cur) { return tag(n2.format(+v || 0), cur); },
 
     /* 0.42% */
     pct: function (v, digits) {

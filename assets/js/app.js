@@ -292,8 +292,7 @@
   /* Dark is the product's default. Light is opt-in and, once chosen,
      remembered, so a new visitor always arrives in dark. */
   function storedTheme() {
-    var sys = 'light';
-    try { sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) {}
+    var sys = 'dark';  /* dark unless the viewer chose light */
     try { return localStorage.getItem(THEME_KEY) || sys; } catch (e) { return sys; }
   }
   function isDark() {
@@ -611,10 +610,10 @@
     /* Both balances are dollars, so both carry the same flag. A
        Kenyan flag beside a figure in USD was the old local-money layer
        leaving a fingerprint. */
-    return '<span class="acct-flag">' + (flag('US') || '') + '</span>' +
+    return '<span class="acct-flag">' + (flag('KE') || '') + '</span>' +
       '<span class="acct-txt">' +
         '<span class="acct-kind">' + kind + '</span>' +
-        '<span class="bal num">$' +
+        '<span class="bal num">KSh ' +
           (real ? F.usdAmount(API.account.displayBalance()) : F.amount(API.account.displayBalance())) +
         '</span>' +
       '</span>' + icon('chevD', 12);
@@ -1939,15 +1938,15 @@
       var charge = document.querySelector('[data-charge="' + el.id + '"]');
       if (charge) {
         var cRate = +(charge.getAttribute('data-rate') || 1) || 1;
-        charge.textContent = 'Charged as ' +
-          F.localMoney(Math.round((+el.value || 0) * cRate), charge.getAttribute('data-cur'));
+        charge.textContent = (charge.getAttribute('data-label') || 'Charged as') + ' ' +
+          F.localMoney(Math.round((+el.value || 0) * cRate * 100) / 100, charge.getAttribute('data-cur'));
       }
 
       var receive = document.querySelector('[data-receive="' + el.id + '"]');
       if (receive) {
         var rRate = +(receive.getAttribute('data-rate') || 1) || 1;
         receive.textContent = 'You receive ≈ ' +
-          F.localMoney(Math.round((+el.value || 0) * rRate), receive.getAttribute('data-cur'));
+          F.localMoney(Math.round((+el.value || 0) * rRate * 100) / 100, receive.getAttribute('data-cur'));
       }
 
       var total = document.querySelector('[data-total="' + el.id + '"]');
@@ -2259,23 +2258,26 @@
     if (name === 'deposit') {
       clearErrors();
       var box = document.getElementById('amount');
-      /* Typed in dollars, like everything else on screen. */
-      var usd = +((box || {}).value) || 0;
-      var pay = API.geo.country();
+      /* Typed in shillings, like everything else on screen. */
+      var kes = +((box || {}).value) || 0;
+      var keRate = API.geo.countries.KE.rate;
+      var usd = kes / keRate;
 
-      var floor = API.money.minDepositUsd();
-      if (usd <= 0) return fieldError('amount', 'Enter an amount to deposit');
-      if (usd < floor) return fieldError('amount',
-        'Minimum deposit is ' + F.count(floor) + ' USD');
+      var floor = API.money.minDepositDisplay();
+      if (kes <= 0) return fieldError('amount', 'Enter an amount to deposit');
+      if (kes < floor) return fieldError('amount',
+        'Minimum deposit is KSh ' + F.count(floor));
 
       /* Neither M-Pesa nor the card processor charges dollars here, so
          the rail is asked for the shilling equivalent while the customer
          is quoted and credited in dollars. The conversion lives here and
          at the server's own rate on the way back, and nowhere between. */
-      var toRail = state.data.method !== 'usdt' && pay.rate && pay.rate !== 1;
-      var rate = toRail ? pay.rate : 1;
-      var money = toRail ? pay.cur : 'USD';
-      var amount = Math.round(usd * rate * 100) / 100;
+      /* M-Pesa is charged the shillings typed; the chain rail is sent
+         the USDT equivalent. */
+      var pay = API.geo.countries.KE;
+      var toRail = state.data.method !== 'usdt';
+      var money = toRail ? 'KES' : 'USDT';
+      var amount = toRail ? Math.round(kes * 100) / 100 : Math.round(usd * 100) / 100;
 
       if (state.data.method === 'mpesa') {
         var ph = document.getElementById('mpesaPhone');
@@ -2314,7 +2316,7 @@
         state.data.txHash = hash;
       }
 
-      state.data.payLabel = F.count(amount) + ' ' + money;
+      state.data.payLabel = toRail ? 'KSh ' + F.count(amount) : amount.toFixed(2) + ' USDT';
       state.data.credited = Math.round(usd * 100) / 100;
 
       if (window.NexNet && window.NexNet.live) return liveDeposit(amount, money, state.data.payTo || '');

@@ -278,10 +278,12 @@
         'autocomplete="off" aria-label="' + label + '"></span>' +
     '</div>';
   }
+  /* Targets are saved in USD and typed in shillings. */
+  function shown(usd) { return Math.round(API.money.toDisplay(+usd || 0)); }
   function targetsRow(auto) {
     return '<div class="targets">' +
-      targetCell('tgtTP', 'Target profit', '$', auto.takeProfit, 'pos') +
-      targetCell('tgtSL', 'Stop loss', '$', auto.stopLoss, 'neg') +
+      targetCell('tgtTP', 'Target profit', 'KSh', shown(auto.takeProfit), 'pos') +
+      targetCell('tgtSL', 'Stop loss', 'KSh', shown(auto.stopLoss), 'neg') +
       /* Shown and saved, not applied: every contract in a run is staked
          the same. */
       targetCell('tgtMult', 'Loss multiple', '\u00D7', auto.multiplier || 1, 'warn') +
@@ -507,17 +509,9 @@
 
         return '<button class="tbtn ' + tone + '" data-side="' + sd[0] + '"' +
           (blocked || busy ? ' disabled' : '') + '>' +
+          /* The label and nothing else: Buy, Sell. The payout is in the
+             ticket above, not on the button. */
           '<div class="t">' + sd[1] + '</div>' +
-          /* The figure was a bare "19.53", which is a number with no
-             question attached: it could as easily have been the stake,
-             the price or the balance. It says what it is and what it is
-             in — Payout, in dollars, because the stake above it is
-             dollars — with the rate it works out to on the other end of
-             the row. */
-          '<div class="s payout">' +
-            '<span class="s-k">Payout <b>$' + F.usdAmount(payoutFor(sd[0])) + '</b></span>' +
-            '<span class="s-p">' + pct(sd[0]) + '</span>' +
-          '</div>' +
         '</button>';
       }).join('') + '</div>');
   }
@@ -1015,8 +1009,8 @@
         refreshValidity();
         return;
       }
-      if (id === 'tgtTP') API.prefs.setAuto({ takeProfit: Math.max(0, +e.target.value || 0) });
-      else if (id === 'tgtSL') API.prefs.setAuto({ stopLoss: Math.max(0, +e.target.value || 0) });
+      if (id === 'tgtTP') API.prefs.setAuto({ takeProfit: Math.max(0, API.money.fromDisplay(+e.target.value || 0)) });
+      else if (id === 'tgtSL') API.prefs.setAuto({ stopLoss: Math.max(0, API.money.fromDisplay(+e.target.value || 0)) });
       else if (id === 'tgtMult') API.prefs.setAuto({ multiplier: Math.max(1, +e.target.value || 1) });
     });
     root.addEventListener('blur', function (e) {
@@ -1035,10 +1029,10 @@
      Round in display units, not USD: rounding the dollars first leaves
      the shillings showing 4,999.87 after somebody typed 5,000. */
   function stakeShown() {
-    return Math.round(S.stake * 100) / 100;
+    return Math.round(API.money.toDisplay(S.stake));
   }
   function setStakeShown(shown) {
-    S.stake = Math.max(0, Math.round((+shown || 0) * 100) / 100);
+    S.stake = Math.max(0, API.money.fromDisplay(Math.round(+shown || 0)));
     /* Remembered, so leaving the terminal and coming back opens on the
        stake the trader chose rather than the default. */
     API.prefs.setStake(S.stake);

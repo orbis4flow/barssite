@@ -180,7 +180,10 @@
        says. That conversion now happens once, at the rail, and is shown
        plainly at the moment it applies rather than being smeared over
        every figure in the product. */
-    return { cur: 'USD', rate: 1 };
+    /* Shillings, at the Kenyan rate, for everybody: the screen speaks
+       KSh. Balances are still held in USD underneath, because the API
+       is shared and settles in dollars; this is the one conversion. */
+    return { cur: 'KES', rate: COUNTRIES.KE.rate };
   }
 
   /* Push it into the formatter, which is what actually renders money.
@@ -206,7 +209,7 @@
   /* The practice balance. One figure now, because the screen is one
      currency: the table that picked a round local number per country
      had nothing left to choose between. */
-  var DEMO_SEED_USD = 100000;
+  var DEMO_SEED_USD = 1000;        /* KSh 129,000 on screen */
   function seedDemoBalance() { /* nothing to convert any more */ }
   function fromDisplay(v) { return (+v || 0) / display().rate; }
 
@@ -220,12 +223,16 @@
        figure the contract is written for, with nothing converted in
        between and no rounding to explain. Deposits and payouts stay in
        local money, which is where local money belongs. */
-    return { step: 1, chips: [1, 5, 10, 25, 50], start: 10, min: 1 };
+    /* Chips and step are shillings (what the field holds); start and
+       min are USD, like S.stake. KSh 130 keeps the floor just over the
+       one dollar the server takes. */
+    var r = COUNTRIES.KE.rate;
+    return { step: 10, chips: [50, 100, 250, 500, 1000], start: 200 / r, min: 130 / r };
   }
 
   /* What the stake field is denominated in, kept as a function so the
      panel, the AI sheet and any error message all read one answer. */
-  function stakeCurrency() { return 'USD'; }
+  function stakeCurrency() { return 'KSh'; }
 
   /* The floor, already in USD now that the field is. */
   function minStakeUsd() {
@@ -235,9 +242,11 @@
   /* The smallest payout and the smallest deposit, both in dollars like
      everything else on screen. The rail converts; the customer does not
      have to. */
-  function minWithdrawDisplay() { return 10; }
-  function minWithdrawUsd() { return minWithdrawDisplay(); }
-  function minDepositUsd() { return 5; }
+  function minWithdrawDisplay() { return 1300; }
+  function minWithdrawUsd() { return minWithdrawDisplay() / COUNTRIES.KE.rate; }
+  /* KSh 300, the smallest deposit. */
+  function minDepositDisplay() { return 300; }
+  function minDepositUsd() { return minDepositDisplay() / COUNTRIES.KE.rate; }
 
   /* Timezone is a decent offline guess and costs no request, so it seeds
      the value before the IP lookup comes back (and stands in for it if the
@@ -453,8 +462,44 @@
   var history = {};     /* symbol -> [{t, price}] */
   var HIST = 600;
 
+  /* ---------- one-minute candles ----------
+     The chart's bars are time, not ticks: a bar is one minute of the
+     series, open to close, and the one on the right edge is still
+     forming until its minute is up. Kept here beside the ticks they
+     are made of, because the tick history is only ten minutes deep and
+     a chart of sixty bars needs an hour.
+
+     The seeded hours are walked tick by tick at each series' own rate,
+     so a seeded bar has the same range as a live one rather than being
+     drawn in some other shape and handing over a visible seam. */
+  var CANDLE_MS = 60000;
+  var CANDLE_HIST = 360;        /* six hours: 72 bars at five minutes */
+  var candles = {};             /* symbol -> [{t, o, h, l, c}] */
+
+  function foldCandle(list, t, price) {
+    var b = t - (t % CANDLE_MS);
+    var last = list[list.length - 1];
+    if (last && last.t === b) {
+      if (price > last.h) last.h = price;
+      if (price < last.l) last.l = price;
+      last.c = price;
+      return;
+    }
+    /* A new minute opens where the last one closed, so bars join. */
+    var o = last ? last.c : price;
+    list.push({ t: b, o: o, h: Math.max(o, price), l: Math.min(o, price), c: price });
+    if (list.length > CANDLE_HIST + 1) list.shift();
+  }
+
   function seed(sym) {
     var meta = BY_ID[sym], price = meta.start, now = Date.now(), out = [];
+    var bars = [];
+    /* The hours before the tick history, folded straight into bars. */
+    for (var t = now - CANDLE_HIST * CANDLE_MS; t <= now - HIST * meta.rate; t += meta.rate) {
+      price = round(price + (Math.random() - 0.5) * meta.vol, meta.digits);
+      foldCandle(bars, t, price);
+    }
+    candles[sym] = bars;
     for (var i = HIST; i > 0; i--) {
       price += (Math.random() - 0.5) * meta.vol;
       /* The digit travels with the point. It used to be left off the
@@ -463,6 +508,7 @@
          every series had two. A pair quoted to five does not. */
       price = round(price, meta.digits);
       out.push({ t: now - i * meta.rate, price: price, digit: lastDigit(price, meta.digits) });
+      foldCandle(bars, now - i * meta.rate, price);
     }
     history[sym] = out;
   }
@@ -505,6 +551,7 @@
     var point = { t: Date.now(), price: next, digit: lastDigit(next, meta.digits) };
     h.push(point);
     if (h.length > HIST) h.shift();
+    foldCandle(candles[meta.id], point.t, next);
     advanceContracts(meta.id, point);
     B.emit('tick', { symbol: meta.id, point: point, prev: prev });
   }
@@ -914,6 +961,28 @@
 
     feed: {
       history: function (sym) { return history[sym] || []; },
+      /* Bars of `minutes` minutes (1 by default), oldest first. The last
+         one is still forming. Wider bars are merged from the one-minute
+         ones, aligned to the clock so a 5m bar starts at :00, :05... */
+      candles: function (sym, minutes) {
+        var src = candles[sym] || [];
+        var m = Math.max(1, Math.round(minutes || 1));
+        if (m === 1) return src;
+        var span = m * CANDLE_MS, out = [], cur = null;
+        for (var i = 0; i < src.length; i++) {
+          var b = src[i], t = b.t - (b.t % span);
+          if (!cur || cur.t !== t) {
+            cur = { t: t, o: b.o, h: b.h, l: b.l, c: b.c };
+            out.push(cur);
+          } else {
+            if (b.h > cur.h) cur.h = b.h;
+            if (b.l < cur.l) cur.l = b.l;
+            cur.c = b.c;
+          }
+        }
+        return out;
+      },
+      candleMs: CANDLE_MS,
       last: function (sym) { var h = history[sym] || []; return h[h.length - 1]; },
       subscribe: function (sym, fn) {
         return B.on('tick', function (d) { if (d.symbol === sym) fn(d); });
@@ -1049,6 +1118,7 @@
       minWithdrawDisplay: minWithdrawDisplay,
       minWithdrawUsd: minWithdrawUsd,
       minDepositUsd: minDepositUsd,
+      minDepositDisplay: minDepositDisplay,
       stakeChips: stakeChips,
       minStakeUsd: minStakeUsd
     },

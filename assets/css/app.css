@@ -37,13 +37,13 @@
      hair above it, and thin grey lines doing the separating. No blue in
      the neutrals, so the brand blue is the only blue on the screen and
      reads as the brand rather than as the wallpaper. */
-  --bg:#F5F6FA;
+  --bg:#F3F5FA;
   --surface:#FFFFFF;
   --surface-2:#F4F5F9;
   --surface-3:#ECEEF4;
-  --line:#E4E6EE;
+  --line:#E2E7F0;
   --line-soft:#EEF0F5;
-  --text:#101225;
+  --text:#0B1220;
   --text-2:#464B63;
   /* Darker than it looks like it needs to be. The quiet text now sits
      on a blue ground rather than on white, and #64717F against that is
@@ -54,26 +54,26 @@
   /* brand + semantic
      Deeper than the dark theme's. A blue that reads well on a dark
      ground is thin and toy-like on a white one. */
-  --accent:#4338CA;                              /* indigo text: 7.5:1 on white */
-  --accent-soft:#EEF0FF;
+  --accent:#1D4ED8;                              /* indigo text: 7.5:1 on white */
+  --accent-soft:#EAF0FF;
   /* The blue a *filled* control is painted in, and the ink that goes on
      top of it. Separate from --accent because that one has to stay
      legible as text on white and so is pulled deliberately dark; this
      one never carries anything but white, so it can be the brand blue
      at full strength. A chosen toggle is the one thing on a light
      screen that should read as lit rather than merely outlined. */
-  --accent-fill:#4F46E5;                         /* filled controls: white on it is 4.7:1 */
-  --accent-fill-2:#4338CA;
+  --accent-fill:#2563EB;                         /* filled controls: white on it is 4.7:1 */
+  --accent-fill-2:#1D4ED8;
   --accent-ink:#FFFFFF;
-  --pos:#0B8A5A;
-  --pos-soft:#E6F5EE;
-  --neg:#D6334B;
-  --neg-soft:#FDECEF;
+  --pos:#15803D;
+  --pos-soft:#E7F6EC;
+  --neg:#DC2626;
+  --neg-soft:#FDECEC;
   /* deep, saturated CTA colours - the buy / sell buttons only */
-  --odd-fill:#E0405A;
-  --odd-fill-2:#C52F48;
-  --pos-deep:#0B8A5A;
-  --neg-deep:#B0263D;
+  --odd-fill:#EF4444;
+  --odd-fill-2:#DC2626;
+  --pos-deep:#16A34A;
+  --neg-deep:#B91C1C;
   --warn:#9C5A0B;
   --warn-soft:#FBF0DF;
   /* ---- the tick marker ----
@@ -91,13 +91,13 @@
      so it never becomes a fourth status colour by accident. */
   --again:#0E7C86;
   --again-soft:#E3F4F5;
-  --tick:#4F46E5;
-  --tick-line:#4F46E5;
+  --tick:#2563EB;
+  --tick-line:#2563EB;
   --tick-ink:#FFFFFF;
   /* The same yellow is illegible as small text on white, so text uses
      the dark end of it. 5.6:1 on the page ground. */
-  --tick-text:#4338CA;
-  --tick-soft:#EEF0FF;
+  --tick-text:#1D4ED8;
+  --tick-soft:#EAF0FF;
 
   /* chart
      Its own ground, a shade off the white panels around it, so the
@@ -105,9 +105,9 @@
      under the line is accent-tinted, not grey: it is the one large area
      of colour on the screen and it is what stops a light trading
      terminal looking like a spreadsheet. */
-  --chart-line:#5B50F0;                          /* one indigo line, fading wash under it */
+  --chart-line:#2563EB;                          /* one indigo line, fading wash under it */
   --chart-grid:#EEF0F5;
-  --chart-fill:rgba(91,80,240,.16);
+  --chart-fill:rgba(37,99,235,.14);
   --chart-axis:#676C85;
   --chart-bg:#FFFFFF;
 
@@ -140,9 +140,9 @@
      of it reads as a different product. Kept as tokens rather than
      deleted so a corner can be reintroduced in one place if it is ever
      wanted — and so nothing has to be chased through the file again. */
-  --r-lg:0px;
-  --r:0px;
-  --r-sm:0px;
+  --r-lg:14px;
+  --r:10px;
+  --r-sm:8px;
 
   /* ---------------- type ----------------
      IBM Plex Sans, which is the same family as the IBM Plex Mono the
@@ -172,34 +172,36 @@
      + the border) and sits 10px off the bottom edge, so a page has to
      leave 74 clear. Anything less and the last row slides underneath. */
   --tabbar-h:78px;
+  --candle-up:#16A34A;
+  --candle-down:#DC2626;
   color-scheme:light;
 }
 
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0D0E13;
-    --surface:#14151C;
-    --surface-2:#1B1C25;
-    --surface-3:#22232E;
-    --line:#262734;
-    --line-soft:#1D1E28;
-    --text:#ECEDF4;
-    --text-2:#A3A6B8;
-    --muted:#858A9E;
+    --bg:#0A0F1C;
+    --surface:#111827;
+    --surface-2:#162033;
+    --surface-3:#1E293B;
+    --line:#1F2937;
+    --line-soft:#172033;
+    --text:#E6EAF2;
+    --text-2:#A7B0C2;
+    --muted:#808BA3;
 
-    --accent:#8F86FF;
-    --accent-soft:#1E1C3D;
-    --accent-fill:#5A4FF0;
-    --odd-fill:#D63A52;
-    --odd-fill-2:#BC2F46;
-    --accent-fill-2:#4B40DE;
+    --accent:#5B8CFF;
+    --accent-soft:#13204A;
+    --accent-fill:#2563EB;
+    --odd-fill:#EF4444;
+    --odd-fill-2:#DC2626;
+    --accent-fill-2:#1D4ED8;
     --accent-ink:#FFFFFF;
-    --pos:#22B07A;
-    --pos-soft:#0F2A22;
-    --neg:#F0566B;
-    --neg-soft:#2E1820;
-    --pos-deep:#05663F;
-    --neg-deep:#93180F;
+    --pos:#22C55E;
+    --pos-soft:#0E2A1C;
+    --neg:#EF4444;
+    --neg-soft:#2C1517;
+    --pos-deep:#16A34A;
+    --neg-deep:#DC2626;
     --warn:#E0912F;
     --warn-soft:#2E2113;
     --again:#5FD3DB;
@@ -210,48 +212,50 @@
     --tick-text:#F0CB4B;
     --tick-soft:#2E2610;
 
-    --chart-line:#8F86FF;
-    --chart-grid:#1F2029;
-    --chart-fill:rgba(143,134,255,.14);
-    --chart-axis:#7A7F94;
-    --chart-bg:#0D0E13;
+    --chart-line:#3B82F6;
+    --chart-grid:#141D2E;
+    --chart-fill:rgba(59,130,246,.14);
+    --chart-axis:#7C879E;
+    --chart-bg:#0A0F1C;
 
-    --ctl:#181922;
-    --ctl-line:#2A2B37;
-    --ctl-on:#22232E;
+    --ctl:#0F1726;
+    --ctl-line:#243042;
+    --ctl-on:#1E293B;
 
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
     --shadow-lg:0 24px 64px rgba(0,0,0,.6);
+    --candle-up:#22C55E;
+    --candle-down:#EF4444;
     color-scheme:dark;
   }
 }
 
 :root[data-theme="dark"]{
-  --bg:#0D0E13;
-  --surface:#14151C;
-  --surface-2:#1B1C25;
-  --surface-3:#22232E;
-  --line:#262734;
-  --line-soft:#1D1E28;
-  --text:#ECEDF4;
-  --text-2:#A3A6B8;
-  --muted:#858A9E;
+  --bg:#0A0F1C;
+  --surface:#111827;
+  --surface-2:#162033;
+  --surface-3:#1E293B;
+  --line:#1F2937;
+  --line-soft:#172033;
+  --text:#E6EAF2;
+  --text-2:#A7B0C2;
+  --muted:#808BA3;
 
-  --accent:#8F86FF;
-  --accent-soft:#1E1C3D;
+  --accent:#5B8CFF;
+  --accent-soft:#13204A;
   --again:#5FD3DB;
   --again-soft:#10292C;
-  --accent-fill:#5A4FF0;
-  --odd-fill:#D63A52;
-  --odd-fill-2:#BC2F46;
-  --accent-fill-2:#4B40DE;
+  --accent-fill:#2563EB;
+  --odd-fill:#EF4444;
+  --odd-fill-2:#DC2626;
+  --accent-fill-2:#1D4ED8;
   --accent-ink:#FFFFFF;
-  --pos:#22B07A;
-  --pos-soft:#0F2A22;
-  --neg:#F0566B;
-  --neg-soft:#2E1820;
-  --pos-deep:#05663F;
-  --neg-deep:#93180F;
+  --pos:#22C55E;
+  --pos-soft:#0E2A1C;
+  --neg:#EF4444;
+  --neg-soft:#2C1517;
+  --pos-deep:#16A34A;
+  --neg-deep:#DC2626;
   --warn:#E0912F;
   --warn-soft:#2E2113;
   --tick:#FFD426;
@@ -260,18 +264,20 @@
   --tick-text:#F0CB4B;
   --tick-soft:#2E2610;
 
-  --chart-line:#8F86FF;
-  --chart-grid:#1F2029;
-  --chart-fill:rgba(143,134,255,.14);
-  --chart-axis:#7A7F94;
-  --chart-bg:#0D0E13;
+  --chart-line:#3B82F6;
+  --chart-grid:#141D2E;
+  --chart-fill:rgba(59,130,246,.14);
+  --chart-axis:#7C879E;
+  --chart-bg:#0A0F1C;
 
-  --ctl:#181922;
-  --ctl-line:#2A2B37;
-  --ctl-on:#22232E;
+  --ctl:#0F1726;
+  --ctl-line:#243042;
+  --ctl-on:#1E293B;
 
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
   --shadow-lg:0 24px 64px rgba(0,0,0,.6);
+  --candle-up:#22C55E;
+  --candle-down:#EF4444;
   color-scheme:dark;
 }
 
@@ -457,9 +463,9 @@ body.no-tabs main{padding-bottom:env(safe-area-inset-bottom)}
   backdrop-filter:blur(14px) saturate(1.4);
 }
 :root{--tabbar-bg:rgba(255,255,255,.92);--tabbar-line:rgba(31,41,51,.08)}
-:root[data-theme="dark"]{--tabbar-bg:#14151C;--tabbar-line:rgba(255,255,255,.1)}
+:root[data-theme="dark"]{--tabbar-bg:#111827;--tabbar-line:rgba(255,255,255,.1)}
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--tabbar-bg:#14151C;--tabbar-line:rgba(255,255,255,.1)}
+  :root:not([data-theme="light"]){--tabbar-bg:#111827;--tabbar-line:rgba(255,255,255,.1)}
 }
 /* every slot is an identical box: the active state only repaints,
    it never changes a size, so the bar cannot shift between pages */
@@ -5485,3 +5491,106 @@ html body .google-off,html body .google-off:hover{opacity:.45;cursor:not-allowed
 
 /* the splash uses the app's own spinner, centred over the brand name */
 html body .splash-inner > .loader{margin:0 auto 18px;display:block}
+
+
+/* ================================================================
+   ZenyTrade: the navy look
+   Last layer, over the Orbis one. Deep navy panels and one blue for
+   the brand, the way pesaflux is built, taken a step further: rounded
+   panels and controls, green and red kept for Buy / Sell and the
+   candles only. Dark is the default; light stays for those who pick it.
+   ================================================================ */
+:root,:root[data-theme="light"]{
+  --bg:#F3F5FA;--surface:#FFFFFF;--surface-2:#F1F4F9;--surface-3:#E8EDF5;
+  --line:#E2E7F0;--line-soft:#EDF1F7;--line-strong:#C7D0DE;
+  --text:#0B1220;--text-2:#475467;--muted:#667189;
+  --accent:#1D4ED8;--accent-soft:#EAF0FF;--accent-fill:#2563EB;--accent-fill-2:#1D4ED8;--accent-ink:#FFFFFF;
+  --pos:#15803D;--neg:#DC2626;
+  --chart-bg:#FFFFFF;--chart-grid:#EEF1F6;--chart-axis:#667189;
+  --chart-line:#2563EB;--chart-fill:rgba(37,99,235,.10);
+  --candle-up:#16A34A;--candle-down:#DC2626;
+  --ctl:#FFFFFF;--ctl-line:#E2E7F0;--ctl-on:#EEF2F8;
+  --tabbar-bg:#FFFFFF;--tabbar-line:#E2E7F0;
+  --buy:#16A34A;--buy-2:#15803D;--sell:#EF4444;--sell-2:#DC2626;
+  --d-hot:#16A34A;--d-cold:#DC2626;--d-live:#2563EB;
+  --brand:#3B82F6;--brand-strong:#2563EB;--brand-tint:#EAF0FF;
+  --btn-r:10px;
+}
+:root[data-theme="dark"]{
+  --bg:#0A0F1C;--surface:#111827;--surface-2:#162033;--surface-3:#1E293B;
+  --line:#1F2937;--line-soft:#172033;--line-strong:#334155;
+  --text:#E6EAF2;--text-2:#A7B0C2;--muted:#808BA3;
+  --accent:#5B8CFF;--accent-soft:#13204A;--accent-fill:#2563EB;--accent-fill-2:#1D4ED8;--accent-ink:#FFFFFF;
+  --pos:#22C55E;--neg:#EF4444;
+  --chart-bg:#0D1424;--chart-grid:#151E2F;--chart-axis:#7C879E;
+  --chart-line:#3B82F6;--chart-fill:rgba(59,130,246,.12);
+  --candle-up:#22C55E;--candle-down:#EF4444;
+  --ctl:#0F1726;--ctl-line:#243042;--ctl-on:#1E293B;
+  --tabbar-bg:#111827;--tabbar-line:#1F2937;
+  --buy:#16A34A;--buy-2:#15803D;--sell:#EF4444;--sell-2:#DC2626;
+  --d-hot:#4ADE80;--d-cold:#F87171;--d-live:#3B82F6;
+  --brand:#3B82F6;--brand-strong:#2563EB;--brand-tint:#13204A;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A0F1C;--surface:#111827;--surface-2:#162033;--surface-3:#1E293B;
+    --line:#1F2937;--line-soft:#172033;--line-strong:#334155;
+    --text:#E6EAF2;--text-2:#A7B0C2;--muted:#808BA3;
+    --accent:#5B8CFF;--accent-soft:#13204A;--accent-fill:#2563EB;--accent-fill-2:#1D4ED8;--accent-ink:#FFFFFF;
+    --pos:#22C55E;--neg:#EF4444;
+    --chart-bg:#0D1424;--chart-grid:#151E2F;--chart-axis:#7C879E;
+    --chart-line:#3B82F6;--chart-fill:rgba(59,130,246,.12);
+    --candle-up:#22C55E;--candle-down:#EF4444;
+    --ctl:#0F1726;--ctl-line:#243042;--ctl-on:#1E293B;
+    --tabbar-bg:#111827;--tabbar-line:#1F2937;
+    --d-hot:#4ADE80;--d-cold:#F87171;--d-live:#3B82F6;
+    --brand:#3B82F6;--brand-strong:#2563EB;--brand-tint:#13204A;
+  }
+}
+:root[data-theme="dark"] .dcell.cur .digit,:root[data-theme="dark"] .dcell.cur.hit .digit,:root[data-theme="dark"] .dcell.cur.miss .digit{color:#fff}
+
+/* ---- the drawer follows the navy ground ---- */
+:root[data-theme="dark"] .drawer{
+  --d-bg:#0A0F1C;--d-surface:#162033;--d-text:#E6EAF2;--d-text-2:#A7B0C2;--d-muted:#808BA3;
+  --d-accent:#5B8CFF;--d-accent-bg:rgba(59,130,246,.14);--d-accent-line:rgba(59,130,246,.35);
+}
+:root[data-theme="light"] .drawer{--d-accent:#1D4ED8;--d-accent-bg:#EAF0FF;--d-accent-line:#BFD0FA}
+
+/* ---- rounded corners: panels 14, controls 10, inner tabs 8 ----
+   html:root outranks the html body rules above that squared them. */
+html:root body .chart-card,html:root body .digits,html:root body .panel,html:root body .card,
+html:root body .sheet,html:root body .modal-box,html:root body .sel-pop,html:root body .targets{border-radius:14px!important}
+html:root body .btn,html:root body .btn-ghost,html:root body .btn-fill,html:root body .btn-primary,
+html:root body .btn-quiet,html:root body .tbtn,html:root body .stake,html:root body .input,
+html:root body .quick button,html:root body .acct,html:root body .sel-btn,html:root body .chart-tools,
+html:root body .ctabs,html:root body .seg,html:root body .wd-go,html:root body .flash{border-radius:10px!important}
+html:root body .ctab,html:root body .seg button,html:root body .seg button::before,
+html:root body .chart-tools button,html:root body .tf button{border-radius:8px!important}
+html:root body .panel .seg{overflow:hidden}
+
+/* ---- Buy / Sell: solid green and red, a little lift on hover ---- */
+html:root body .tbtn:first-child,html:root body .tbtn.even,html:root body .tbtn.rise,html:root body .tbtn.over,html:root body .tbtn.matches{background:var(--buy)!important}
+html:root body .tbtn:first-child:hover{background:var(--buy-2)!important}
+html:root body .tbtn:last-child,html:root body .tbtn.odd,html:root body .tbtn.fall,html:root body .tbtn.under,html:root body .tbtn.differs{background:var(--sell)!important}
+html:root body .tbtn:last-child:hover{background:var(--sell-2)!important}
+html:root body .tbtn{transition:transform .12s ease,filter .12s ease}
+html:root body .tbtn:active{transform:translateY(1px)}
+html:root body .topbar .btn-primary:hover{background:var(--accent-fill-2)!important}
+
+/* ---- the chart sits on its own slightly deeper panel ---- */
+html:root body .chart-card{background:var(--chart-bg)!important;border:1px solid var(--line)!important}
+
+/* ---- the timeframe row: small pills, the chosen one in blue ---- */
+html:root body .tf button.active{background:var(--accent-fill)!important;color:#fff!important;border-color:var(--accent-fill)!important}
+
+/* ---- the skyline behind the bars, fainter: there, not competing ---- */
+html:root body .chart-sky{opacity:.018!important}
+html:root[data-theme="dark"] body .chart-sky{opacity:.025!important}
+
+/* ---- the price scale's border line on the right of the chart ---- */
+:root,:root[data-theme="light"]{--chart-scale:#D5DCE7}
+:root[data-theme="dark"]{--chart-scale:#2A3547}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--chart-scale:#2A3547}}
+
+/* ---- Buy / Sell: the word alone, centred ---- */
+html:root body .tbtn:not(.stop) .t{font-size:17px;font-weight:700;letter-spacing:.01em}

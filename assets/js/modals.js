@@ -129,7 +129,7 @@
      actually be debited, which is shown as a separate line at the moment
      it applies rather than by pricing the whole product in it. */
   function payCur() {
-    return { cur: 'USD', rate: 1, min: API().money.minDepositUsd(), quick: [5, 10, 25, 50, 100] };
+    return { cur: 'KSh', rate: 1, min: API().money.minDepositDisplay(), quick: [300, 500, 1000, 2500, 5000] };
   }
 
   /* What the phone or the card is actually debited, for a rail that
@@ -143,11 +143,11 @@
      the withdrawal field, kept live by the input handler in app.js.
      Nothing for USDT: that payout is sent in USDT, not shillings. */
   function receiveLine(methodId) {
-    if (methodId === 'usdt') return '';
-    var c = API().geo.country();
-    if (!c.cur || !c.rate || c.rate === 1) return '';
-    return '<span data-receive="wAmount" data-rate="' + c.rate +
-      '" data-cur="' + c.cur + '">You receive ≈ ' + F().localMoney(0, c.cur) + '</span>';
+    /* The field is shillings already; only USDT pays out in another unit. */
+    if (methodId !== 'usdt') return '';
+    var r = 1 / API().geo.countries.KE.rate;
+    return '<span data-receive="wAmount" data-rate="' + r +
+      '" data-cur="USDT">You receive ≈ ' + F().localMoney(0, 'USDT') + '</span>';
   }
 
   /* Card deposits are on only when the API says a Paystack key is set. */
@@ -156,14 +156,14 @@
     return !!s.card;
   }
 
-  function railChargeLine(methodId, usd) {
-    if (methodId === 'usdt') return '';
-    /* Paystack charges the card in shillings, wherever the customer is. */
-    var c = methodId === 'card' ? API().geo.countries.KE : API().geo.country();
-    if (!c.cur || !c.rate || c.rate === 1) return '';
-    return '<span class="hint" data-charge="amount" data-rate="' + c.rate +
-      '" data-cur="' + c.cur + '">Charged as ' +
-      F().localMoney(Math.round(usd * c.rate), c.cur) + '</span>';
+  /* The field is shillings, which is what M-Pesa charges, so only the
+     chain rail needs a second figure: the USDT to send. */
+  function railChargeLine(methodId, kes) {
+    if (methodId !== 'usdt') return '';
+    var r = 1 / API().geo.countries.KE.rate;
+    return '<span class="hint" data-charge="amount" data-rate="' + r +
+      '" data-cur="USDT" data-label="Send about">Send about ' +
+      F().localMoney(Math.round(kes * r * 100) / 100, 'USDT') + '</span>';
   }
 
   /* The waiting and done screens are shared by deposit and withdraw, so
@@ -305,10 +305,10 @@
     var need = A.unlockUsd;
     var left = Math.max(0, Math.round((need - A.deposited()) * 100) / 100);
     return '<div class="notice">' + I('shield', 17) +
-        '<span><b>Final step: deposit ' + need + ' USD.</b> Withdrawals open once ' +
-        need + ' USD has been deposited to your account' +
-        (left < need ? ', ' + left + ' USD to go' : '') + '.</span></div>' +
-      '<button class="btn btn-fill" type="button" data-open="deposit">Deposit ' + need + ' USD</button>';
+        '<span><b>Final step: deposit ' + F().usd(need) + '.</b> Withdrawals open once ' +
+        F().usd(need) + ' has been deposited to your account' +
+        (left < need ? ', ' + F().usd(left) + ' to go' : '') + '.</span></div>' +
+      '<button class="btn btn-fill" type="button" data-open="deposit">Deposit ' + F().usd(need) + '</button>';
   }
 
   function kv(k, v, attrs) {
@@ -787,7 +787,7 @@
           function () {
             return kv('Status', '<span class="badge warn">In review</span>') +
               kv('Usually takes', 'Under an hour') +
-              (API().account.withdrawUnlocked() ? '' : kv('Then', 'Deposit ' + API().account.unlockUsd + ' USD')) +
+              (API().account.withdrawUnlocked() ? '' : kv('Then', 'Deposit ' + F().usd(API().account.unlockUsd))) +
               kv('Unlocks', 'Withdrawals');
           })
       }
@@ -800,9 +800,9 @@
           title: 'Deposit funds',
           sub: 'Funds land in the account you are trading. No fee from ZenyTrade.',
           body: function () {
-            var lo = API().money.minDepositUsd();
+            var lo = API().money.minDepositDisplay();
             return method('mpesa', 'phone', 'M-Pesa',
-                'Instant · USD ' + F().count(lo) + ' - ' + F().count(1200)) +
+                'Instant · KSh ' + F().count(lo) + ' - ' + F().count(150000)) +
               method('usdt', 'coin', 'USDT', 'TRC-20 only');
           }
         },
@@ -892,7 +892,7 @@
                 '<div class="quick">' + pay.quick.map(function (n) {
                   return '<button type="button" data-amount="' + n + '">' + F().count(n) + '</button>';
                 }).join('') + '</div>' +
-                '<span class="hint">Minimum ' + F().count(floor) + ' ' + pay.cur + '</span>' +
+                '<span class="hint">Minimum KSh ' + F().count(floor) + '</span>' +
                 charged + '</div>' +
               inner +
               (m === 'card'
@@ -1250,19 +1250,19 @@
 
             return '<div class="wd">' +
               '<div class="wd-avail">' +
-                '<span class="wd-avail-ico">$</span>' +
+                '<span class="wd-avail-ico">KSh</span>' +
                 '<span class="wd-avail-l">Available for withdrawal</span>' +
-                '<b class="num">$' + F().amount(bal) + '</b>' +
+                '<b class="num">KSh ' + F().amount(bal) + '</b>' +
               '</div>' +
               '<div class="wd-tabs">' +
                 tab('mpesa', 'phone', 'M-Pesa') + tab('card', 'card', 'Bank') + tab('usdt', 'coin', 'USDT') +
               '</div>' +
               '<div class="wd-card modal-form">' +
                 inner +
-                '<div class="field"><label for="wAmount">Withdrawal amount (USD)</label>' +
-                  '<div class="wd-amount"><span>$</span><input class="input num" id="wAmount" ' +
+                '<div class="field"><label for="wAmount">Withdrawal amount (KSh)</label>' +
+                  '<div class="wd-amount"><span>KSh</span><input class="input num" id="wAmount" ' +
                     'placeholder="0.00" inputmode="decimal"></div>' +
-                  '<div class="wd-limits"><span>Min: $' + F().localAmount(minLocal) + '</span>' +
+                  '<div class="wd-limits"><span>Min: KSh ' + F().count(minLocal) + '</span>' +
                     receiveLine(m) + '</div>' +
                 '</div>' +
                 (!API().kyc.verified()
@@ -1270,7 +1270,7 @@
                     '<span>Identity verification is required before your first payout.</span></div>'
                   : !API().account.withdrawUnlocked()
                     ? '<div class="notice">' + I('shield', 17) +
-                      '<span>Deposit ' + API().account.unlockUsd + ' USD to unlock withdrawals.</span></div>'
+                      '<span>Deposit ' + F().usd(API().account.unlockUsd) + ' to unlock withdrawals.</span></div>'
                     : '') +
                 act('Withdraw to ' + (m === 'card' ? 'bank' : NAMES[m]), 'withdraw', 'btn-pos wd-go') +
               '</div>' +
@@ -1296,9 +1296,8 @@
           noBack: true,
           body: function (s) {
             var c = API().geo.country() || {};
-            var local = c.cur && c.rate && c.rate !== 1 && c.cur !== 'USD'
-              ? '<div class="wd-ok-local">\u2248 ' + c.cur + ' ' +
-                F().count(Math.round((s.sent || 0) * c.rate)) + '</div>'
+            var local = s.method === 'usdt'
+              ? '<div class="wd-ok-local">\u2248 ' + (s.sent || 0).toFixed(2) + ' USDT</div>'
               : '';
             var dest = s.method === 'usdt' ? ['coin', 'USDT wallet']
               : s.method === 'card' ? ['card', 'Bank account'] : ['phone', 'M-Pesa phone number'];
@@ -1307,7 +1306,7 @@
                 '<button class="wd-ok-x" type="button" data-close aria-label="Close">' + I('close', 16) + '</button>' +
                 '<span class="wd-ok-mark"><i>' + I('check', 26) + '</i></span>' +
                 '<div class="wd-ok-k">Withdrawal requested</div>' +
-                '<div class="wd-ok-v num">$' + F().amount(s.sent) + '</div>' +
+                '<div class="wd-ok-v num">KSh ' + F().amount(s.sent) + '</div>' +
                 local +
               '</div>' +
               '<div class="wd-ok-body">' +

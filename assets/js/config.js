@@ -46,5 +46,5 @@ window.NEXAS_API = window.NEXAS_API || window.NEXAS_CONFIG.apiBase;
 window.NEX_BRAND = 'ZenyTrade';
 window.NEX_MARK = 'zt';
 window.NEX_TRADE_ICON = 'candles';
-/* Bars, not a line: candles of five ticks, sixty on screen. */
-window.NEX_CHART = { type: 'candle', agg: 5, count: 160 };
+/* Bars, not a line: one-minute candles, 10px each (pesaflux-sized). */
+window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 10 };
