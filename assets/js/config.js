@@ -38,6 +38,20 @@ window.NEXAS_CONFIG = {
   }
 };
 
+/* First-deposit bonus, credited by the API. The deposit sheet shows the
+   card only while the account has no settled deposit yet. If the API's
+   /config returns its own `bonus` object, that one wins, so the tiers
+   can change without a deploy; `enabled: false` there hides the card.
+   min is KSh, pct is the bonus on the amount deposited. Highest first. */
+window.NEXAS_CONFIG.bonus = {
+  enabled: true,
+  tiers: [
+    { min: 5000, pct: 200 },
+    { min: 1000, pct: 100 },
+    { min: 500,  pct: 50 }
+  ]
+};
+
 /* api.js reads this. Kept as a separate global so a host can override
    it with one inline script tag without editing config.js. */
 window.NEXAS_API = window.NEXAS_API || window.NEXAS_CONFIG.apiBase;

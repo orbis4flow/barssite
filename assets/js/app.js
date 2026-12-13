@@ -1883,7 +1883,9 @@
 
       var amt = t.closest('[data-amount]');
       if (amt) {
-        var box = amt.closest('.field').querySelector('input');
+        var holder = amt.closest('.field');
+        var box = holder ? holder.querySelector('input') : document.getElementById('amount');
+        if (!box) return;
         box.value = amt.getAttribute('data-amount');
         box.dispatchEvent(new Event('input', { bubbles: true }));
         return;
@@ -1935,6 +1937,7 @@
       }
       /* The shilling figure under a dollar field, kept in step with what
          is typed rather than fixed at whatever the form opened on. */
+      if (el.id === 'amount' && window.NexBonus) window.NexBonus.update(+el.value || 0);
       var charge = document.querySelector('[data-charge="' + el.id + '"]');
       if (charge) {
         var cRate = +(charge.getAttribute('data-rate') || 1) || 1;

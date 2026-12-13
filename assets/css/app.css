@@ -5603,3 +5603,34 @@ html:root body .tbtn:not(.stop) .t{font-size:17px;font-weight:700;letter-spacing
 .press-track i{display:block;height:100%;background:var(--candle-up);border-radius:999px 0 0 999px;
   transition:width .9s ease-out;box-shadow:2px 0 0 rgba(255,255,255,.85)}
 @media (prefers-reduced-motion:reduce){.press-track i{transition:none}}
+
+/* ---- first-deposit bonus card, in the deposit sheet ---- */
+:root,:root[data-theme="light"]{
+  --bonus-bg:#FFF8EB;--bonus-line:#F6D9A8;--bonus-ink:#B45309;--bonus-head:#C2410C;
+  --bonus-tier:#FFFDF8;--bonus-on:#FDE7C2;
+}
+:root[data-theme="dark"]{
+  --bonus-bg:#231A0E;--bonus-line:#5A4220;--bonus-ink:#F5B65A;--bonus-head:#FDBA74;
+  --bonus-tier:#1A140C;--bonus-on:#3A2A12;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bonus-bg:#231A0E;--bonus-line:#5A4220;--bonus-ink:#F5B65A;--bonus-head:#FDBA74;
+  --bonus-tier:#1A140C;--bonus-on:#3A2A12;
+}}
+.bonus{background:var(--bonus-bg);border:1px solid var(--bonus-line);border-radius:14px;padding:14px 14px 12px;margin:0 0 14px}
+.bonus-h{display:flex;align-items:flex-start;gap:8px;color:var(--bonus-head);font-size:15px;line-height:1.3}
+.bonus-h b{font-weight:800}
+.bonus-gift{flex:none;margin-top:1px;color:var(--bonus-head)}
+.bonus-sub{margin:4px 0 12px;font-size:12.5px;color:var(--bonus-ink);opacity:.85}
+.bonus-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html:root body .bonus-tier{
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;cursor:pointer;
+  background:var(--bonus-tier);border:1px solid var(--bonus-line);border-radius:10px!important;
+  color:var(--bonus-ink);font:inherit;transition:background .15s ease,border-color .15s ease,transform .15s ease;
+}
+.bonus-tier b{font-size:19px;font-weight:800;line-height:1.1}
+.bonus-tier span{font-size:11.5px;opacity:.85}
+html:root body .bonus-tier.on{background:var(--bonus-on);border-color:var(--bonus-ink);transform:translateY(-1px)}
+.bonus-note{margin-top:10px;padding:9px 11px;border:1px dashed var(--bonus-line);border-radius:10px;
+  font-size:12.5px;line-height:1.45;color:var(--bonus-ink)}
+.bonus-note b{font-weight:800}

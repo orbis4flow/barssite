@@ -5609,6 +5609,37 @@ html:root body .tbtn:not(.stop) .t{font-size:17px;font-weight:700;letter-spacing
   transition:width .9s ease-out;box-shadow:2px 0 0 rgba(255,255,255,.85)}
 @media (prefers-reduced-motion:reduce){.press-track i{transition:none}}
 
+/* ---- first-deposit bonus card, in the deposit sheet ---- */
+:root,:root[data-theme="light"]{
+  --bonus-bg:#FFF8EB;--bonus-line:#F6D9A8;--bonus-ink:#B45309;--bonus-head:#C2410C;
+  --bonus-tier:#FFFDF8;--bonus-on:#FDE7C2;
+}
+:root[data-theme="dark"]{
+  --bonus-bg:#231A0E;--bonus-line:#5A4220;--bonus-ink:#F5B65A;--bonus-head:#FDBA74;
+  --bonus-tier:#1A140C;--bonus-on:#3A2A12;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bonus-bg:#231A0E;--bonus-line:#5A4220;--bonus-ink:#F5B65A;--bonus-head:#FDBA74;
+  --bonus-tier:#1A140C;--bonus-on:#3A2A12;
+}}
+.bonus{background:var(--bonus-bg);border:1px solid var(--bonus-line);border-radius:14px;padding:14px 14px 12px;margin:0 0 14px}
+.bonus-h{display:flex;align-items:flex-start;gap:8px;color:var(--bonus-head);font-size:15px;line-height:1.3}
+.bonus-h b{font-weight:800}
+.bonus-gift{flex:none;margin-top:1px;color:var(--bonus-head)}
+.bonus-sub{margin:4px 0 12px;font-size:12.5px;color:var(--bonus-ink);opacity:.85}
+.bonus-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html:root body .bonus-tier{
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;cursor:pointer;
+  background:var(--bonus-tier);border:1px solid var(--bonus-line);border-radius:10px!important;
+  color:var(--bonus-ink);font:inherit;transition:background .15s ease,border-color .15s ease,transform .15s ease;
+}
+.bonus-tier b{font-size:19px;font-weight:800;line-height:1.1}
+.bonus-tier span{font-size:11.5px;opacity:.85}
+html:root body .bonus-tier.on{background:var(--bonus-on);border-color:var(--bonus-ink);transform:translateY(-1px)}
+.bonus-note{margin-top:10px;padding:9px 11px;border:1px dashed var(--bonus-line);border-radius:10px;
+  font-size:12.5px;line-height:1.45;color:var(--bonus-ink)}
+.bonus-note b{font-weight:800}
+
 </style>
 
 <div class="app" id="app"></div>
@@ -5653,6 +5684,20 @@ window.NEXAS_CONFIG = {
     /* Binance Pay ID, for customers paying from a Binance account. */
     binanceId: '1298068981'
   }
+};
+
+/* First-deposit bonus, credited by the API. The deposit sheet shows the
+   card only while the account has no settled deposit yet. If the API's
+   /config returns its own `bonus` object, that one wins, so the tiers
+   can change without a deploy; `enabled: false` there hides the card.
+   min is KSh, pct is the bonus on the amount deposited. Highest first. */
+window.NEXAS_CONFIG.bonus = {
+  enabled: true,
+  tiers: [
+    { min: 5000, pct: 200 },
+    { min: 1000, pct: 100 },
+    { min: 500,  pct: 50 }
+  ]
 };
 
 /* api.js reads this. Kept as a separate global so a host can override
@@ -8804,6 +8849,75 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 10 };
       '" data-cur="USDT">You receive ≈ ' + F().localMoney(0, 'USDT') + '</span>';
   }
 
+  /* ---------- first-deposit bonus ----------
+     Tiers come from the API's /config when it sends them, else from
+     config.js. Shown only before the first settled deposit. */
+  function bonusConfig() {
+    var served = (window.NexNet && window.NexNet.settings && window.NexNet.settings()) || {};
+    var b = served.bonus || (window.NEXAS_CONFIG || {}).bonus || null;
+    if (!b || b.enabled === false || !b.tiers || !b.tiers.length) return null;
+    var tiers = b.tiers.slice().sort(function (x, y) { return y.min - x.min; });
+    return { tiers: tiers };
+  }
+  function bonusEligible() {
+    return !!bonusConfig() && !(API().account.deposited() > 0);
+  }
+  function bonusFor(kes) {
+    var b = bonusConfig();
+    if (!b) return null;
+    for (var i = 0; i < b.tiers.length; i++) if (kes >= b.tiers[i].min) return b.tiers[i];
+    return null;
+  }
+  function bonusTop() {
+    var b = bonusConfig();
+    return b ? b.tiers[0].pct : 0;
+  }
+  /* The line under the tiers, for the amount in the field right now. */
+  function bonusNote(kes) {
+    var b = bonusConfig();
+    if (!b) return '';
+    var low = b.tiers[b.tiers.length - 1];
+    var t = bonusFor(kes);
+    if (!t) {
+      return 'No bonus below KSh ' + F().count(low.min) + '. Deposit KSh ' + F().count(low.min) +
+        ' or more to get a <b>' + low.pct + '% bonus</b>.';
+    }
+    var extra = Math.floor(kes * t.pct / 100);
+    var idx = b.tiers.indexOf(t), next = idx > 0 ? b.tiers[idx - 1] : null;
+    return 'You get a <b>' + t.pct + '% bonus</b>: KSh ' + F().count(extra) + ' extra, ' +
+      'KSh ' + F().count(kes + extra) + ' to trade with.' +
+      (next ? ' Deposit KSh ' + F().count(next.min) + ' for ' + next.pct + '%.' : '');
+  }
+  function bonusCard(kes) {
+    if (!bonusEligible()) return '';
+    var b = bonusConfig(), on = bonusFor(kes);
+    var tiers = b.tiers.slice().reverse();
+    return '<div class="bonus" id="bonusCard">' +
+      '<div class="bonus-h"><span class="bonus-gift" aria-hidden="true">' + I('gift', 18) + '</span>' +
+        '<b>Get up to ' + bonusTop() + '% bonus on your first deposit</b></div>' +
+      '<p class="bonus-sub">The bigger your first deposit, the bigger your bonus.</p>' +
+      '<div class="bonus-tiers">' + tiers.map(function (t) {
+        return '<button type="button" class="bonus-tier' + (on === t ? ' on' : '') +
+          '" data-amount="' + t.min + '" data-tier="' + t.min + '">' +
+          '<b>' + t.pct + '%</b><span>KSh ' + F().count(t.min) + '+</span></button>';
+      }).join('') + '</div>' +
+      '<div class="bonus-note" id="bonusNote">' + bonusNote(kes) + '</div>' +
+    '</div>';
+  }
+  /* Kept in step with the amount field by the input handler in app.js. */
+  window.NexBonus = {
+    update: function (kes) {
+      var card = document.getElementById('bonusCard');
+      if (!card) return;
+      var on = bonusFor(kes);
+      [].forEach.call(card.querySelectorAll('.bonus-tier'), function (el) {
+        el.classList.toggle('on', !!on && +el.getAttribute('data-tier') === on.min);
+      });
+      var note = document.getElementById('bonusNote');
+      if (note) note.innerHTML = bonusNote(kes);
+    }
+  };
+
   /* Card deposits are on only when the API says a Paystack key is set. */
   function cardOn() {
     var s = (window.NexNet && window.NexNet.settings && window.NexNet.settings()) || {};
@@ -9451,8 +9565,12 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 10 };
     deposit: {
       steps: {
         choose: {
-          title: 'Deposit funds',
-          sub: 'Funds land in the account you are trading. No fee from ZenyTrade.',
+          title: function () { return bonusEligible() ? 'Fund your account' : 'Deposit funds'; },
+          sub: function () {
+            return bonusEligible()
+              ? 'Make your first deposit and get up to ' + bonusTop() + '% bonus!'
+              : 'Funds land in the account you are trading. No fee from ZenyTrade.';
+          },
           body: function () {
             var lo = API().money.minDepositDisplay();
             return method('mpesa', 'phone', 'M-Pesa',
@@ -9539,6 +9657,7 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 10 };
 
             return '<div class="modal-form">' +
               logo +
+              bonusCard(start) +
               '<div class="field"><label for="amount">Amount</label>' +
                 '<div class="input-wrap"><input class="input num" id="amount" value="' + start +
                   '" inputmode="decimal">' +
@@ -14144,7 +14263,9 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 10 };
 
       var amt = t.closest('[data-amount]');
       if (amt) {
-        var box = amt.closest('.field').querySelector('input');
+        var holder = amt.closest('.field');
+        var box = holder ? holder.querySelector('input') : document.getElementById('amount');
+        if (!box) return;
         box.value = amt.getAttribute('data-amount');
         box.dispatchEvent(new Event('input', { bubbles: true }));
         return;
@@ -14196,6 +14317,7 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 10 };
       }
       /* The shilling figure under a dollar field, kept in step with what
          is typed rather than fixed at whatever the form opened on. */
+      if (el.id === 'amount' && window.NexBonus) window.NexBonus.update(+el.value || 0);
       var charge = document.querySelector('[data-charge="' + el.id + '"]');
       if (charge) {
         var cRate = +(charge.getAttribute('data-rate') || 1) || 1;

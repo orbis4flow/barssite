@@ -150,6 +150,75 @@
       '" data-cur="USDT">You receive ≈ ' + F().localMoney(0, 'USDT') + '</span>';
   }
 
+  /* ---------- first-deposit bonus ----------
+     Tiers come from the API's /config when it sends them, else from
+     config.js. Shown only before the first settled deposit. */
+  function bonusConfig() {
+    var served = (window.NexNet && window.NexNet.settings && window.NexNet.settings()) || {};
+    var b = served.bonus || (window.NEXAS_CONFIG || {}).bonus || null;
+    if (!b || b.enabled === false || !b.tiers || !b.tiers.length) return null;
+    var tiers = b.tiers.slice().sort(function (x, y) { return y.min - x.min; });
+    return { tiers: tiers };
+  }
+  function bonusEligible() {
+    return !!bonusConfig() && !(API().account.deposited() > 0);
+  }
+  function bonusFor(kes) {
+    var b = bonusConfig();
+    if (!b) return null;
+    for (var i = 0; i < b.tiers.length; i++) if (kes >= b.tiers[i].min) return b.tiers[i];
+    return null;
+  }
+  function bonusTop() {
+    var b = bonusConfig();
+    return b ? b.tiers[0].pct : 0;
+  }
+  /* The line under the tiers, for the amount in the field right now. */
+  function bonusNote(kes) {
+    var b = bonusConfig();
+    if (!b) return '';
+    var low = b.tiers[b.tiers.length - 1];
+    var t = bonusFor(kes);
+    if (!t) {
+      return 'No bonus below KSh ' + F().count(low.min) + '. Deposit KSh ' + F().count(low.min) +
+        ' or more to get a <b>' + low.pct + '% bonus</b>.';
+    }
+    var extra = Math.floor(kes * t.pct / 100);
+    var idx = b.tiers.indexOf(t), next = idx > 0 ? b.tiers[idx - 1] : null;
+    return 'You get a <b>' + t.pct + '% bonus</b>: KSh ' + F().count(extra) + ' extra, ' +
+      'KSh ' + F().count(kes + extra) + ' to trade with.' +
+      (next ? ' Deposit KSh ' + F().count(next.min) + ' for ' + next.pct + '%.' : '');
+  }
+  function bonusCard(kes) {
+    if (!bonusEligible()) return '';
+    var b = bonusConfig(), on = bonusFor(kes);
+    var tiers = b.tiers.slice().reverse();
+    return '<div class="bonus" id="bonusCard">' +
+      '<div class="bonus-h"><span class="bonus-gift" aria-hidden="true">' + I('gift', 18) + '</span>' +
+        '<b>Get up to ' + bonusTop() + '% bonus on your first deposit</b></div>' +
+      '<p class="bonus-sub">The bigger your first deposit, the bigger your bonus.</p>' +
+      '<div class="bonus-tiers">' + tiers.map(function (t) {
+        return '<button type="button" class="bonus-tier' + (on === t ? ' on' : '') +
+          '" data-amount="' + t.min + '" data-tier="' + t.min + '">' +
+          '<b>' + t.pct + '%</b><span>KSh ' + F().count(t.min) + '+</span></button>';
+      }).join('') + '</div>' +
+      '<div class="bonus-note" id="bonusNote">' + bonusNote(kes) + '</div>' +
+    '</div>';
+  }
+  /* Kept in step with the amount field by the input handler in app.js. */
+  window.NexBonus = {
+    update: function (kes) {
+      var card = document.getElementById('bonusCard');
+      if (!card) return;
+      var on = bonusFor(kes);
+      [].forEach.call(card.querySelectorAll('.bonus-tier'), function (el) {
+        el.classList.toggle('on', !!on && +el.getAttribute('data-tier') === on.min);
+      });
+      var note = document.getElementById('bonusNote');
+      if (note) note.innerHTML = bonusNote(kes);
+    }
+  };
+
   /* Card deposits are on only when the API says a Paystack key is set. */
   function cardOn() {
     var s = (window.NexNet && window.NexNet.settings && window.NexNet.settings()) || {};
@@ -797,8 +866,12 @@
     deposit: {
       steps: {
         choose: {
-          title: 'Deposit funds',
-          sub: 'Funds land in the account you are trading. No fee from ZenyTrade.',
+          title: function () { return bonusEligible() ? 'Fund your account' : 'Deposit funds'; },
+          sub: function () {
+            return bonusEligible()
+              ? 'Make your first deposit and get up to ' + bonusTop() + '% bonus!'
+              : 'Funds land in the account you are trading. No fee from ZenyTrade.';
+          },
           body: function () {
             var lo = API().money.minDepositDisplay();
             return method('mpesa', 'phone', 'M-Pesa',
@@ -885,6 +958,7 @@
 
             return '<div class="modal-form">' +
               logo +
+              bonusCard(start) +
               '<div class="field"><label for="amount">Amount</label>' +
                 '<div class="input-wrap"><input class="input num" id="amount" value="' + start +
                   '" inputmode="decimal">' +
