@@ -471,6 +471,48 @@
     return left + 's left';
   }
 
+  /* ---------- buy / sell pressure ----------
+     The green and red bar over the two buttons. It is not a count of
+     other traders, and it does not say it is: it is how far the
+     current one-minute candle has moved from its open, measured
+     against the typical size of the last twenty candles. Up strongly,
+     mostly green; down strongly, mostly red; flat, about even. Eased
+     so it drifts rather than jumps. */
+  var press = 50;
+  function pressTarget() {
+    var bars = API.feed.candles(S.symbol, 1);
+    if (!bars || bars.length < 2) return 50;
+    var last = bars[bars.length - 1], from = Math.max(0, bars.length - 21), sum = 0, n = 0;
+    for (var i = from; i < bars.length - 1; i++) { sum += bars[i].h - bars[i].l; n++; }
+    var typical = (n ? sum / n : 0) || 1e-9;
+    var t = Math.max(-1, Math.min(1, (last.c - last.o) / typical));
+    return 50 + 38 * t;
+  }
+  function stepPress() {
+    press += (pressTarget() - press) * 0.25;
+    press = Math.max(6, Math.min(94, press));
+    return Math.round(press);
+  }
+  function pressMarkup() {
+    var b = Math.round(press), s = 100 - b;
+    return '<div class="press" id="press" role="img" aria-label="Buy pressure ' + b + '%, sell pressure ' + s + '%" ' +
+        'title="How far the current one-minute candle has moved, against the last twenty">' +
+      '<span class="press-b num">' + b + '%</span>' +
+      '<span class="press-track"><i style="width:' + b + '%"></i></span>' +
+      '<span class="press-s num">' + s + '%</span>' +
+    '</div>';
+  }
+  /* In place, every tick: the dock is not rebuilt for this. */
+  function updatePress() {
+    var b = stepPress(), s = 100 - b;
+    var box = document.getElementById('press');
+    if (!box) return;
+    box.querySelector('i').style.width = b + '%';
+    box.querySelector('.press-b').textContent = b + '%';
+    box.querySelector('.press-s').textContent = s + '%';
+    box.setAttribute('aria-label', 'Buy pressure ' + b + '%, sell pressure ' + s + '%');
+  }
+
   function renderDock() {
     var blocked = API.connection.status() !== 'live';
     var busy = false;
@@ -478,7 +520,7 @@
     for (var i = 0; i < sides.length; i++) if (runningOn(sides[i][0])) busy = true;
     if (S.run) busy = true;
 
-    html(el.dock,
+    html(el.dock, pressMarkup() +
       '<div class="trade-actions">' + sides.map(function (sd, i) {
         var live = runningOn(sd[0]);
         var isRun = S.run && S.run.side === sd[0];
@@ -1127,6 +1169,7 @@
         /* only while something is live, so the idle dock is not rebuilt
            under the finger once a second for no reason */
         if (S.run || API.contracts.open().length) renderDock();
+        updatePress();
         if (chart) chart.dirty = true;
       }));
       unsub.push(API.on('settled', onSettled));
