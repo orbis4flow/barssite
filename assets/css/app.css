@@ -5608,18 +5608,18 @@ html:root body .chart-body #chart{flex:1;min-width:0;width:auto}
   transition:height .9s ease-out;box-shadow:0 2px 0 rgba(255,255,255,.85)}
 @media (prefers-reduced-motion:reduce){.press-v .press-track i{transition:none}}
 
-/* ---- first-deposit bonus card, in the deposit sheet ---- */
+/* ---- first-deposit bonus card, in the deposit sheet: soft mint and teal ---- */
 :root,:root[data-theme="light"]{
-  --bonus-bg:#FFF8EB;--bonus-line:#F6D9A8;--bonus-ink:#B45309;--bonus-head:#C2410C;
-  --bonus-tier:#FFFDF8;--bonus-on:#FDE7C2;
+  --bonus-bg:#ECFDF8;--bonus-line:#A7EBD8;--bonus-ink:#0F766E;--bonus-head:#0D9488;
+  --bonus-tier:#FFFFFF;--bonus-on:#CCF5EA;
 }
 :root[data-theme="dark"]{
-  --bonus-bg:#231A0E;--bonus-line:#5A4220;--bonus-ink:#F5B65A;--bonus-head:#FDBA74;
-  --bonus-tier:#1A140C;--bonus-on:#3A2A12;
+  --bonus-bg:#0C2528;--bonus-line:#1F4E52;--bonus-ink:#7DE3D0;--bonus-head:#5EEAD4;
+  --bonus-tier:#0A1D21;--bonus-on:#14393C;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bonus-bg:#231A0E;--bonus-line:#5A4220;--bonus-ink:#F5B65A;--bonus-head:#FDBA74;
-  --bonus-tier:#1A140C;--bonus-on:#3A2A12;
+  --bonus-bg:#0C2528;--bonus-line:#1F4E52;--bonus-ink:#7DE3D0;--bonus-head:#5EEAD4;
+  --bonus-tier:#0A1D21;--bonus-on:#14393C;
 }}
 .bonus{background:var(--bonus-bg);border:1px solid var(--bonus-line);border-radius:14px;padding:14px 14px 12px;margin:0 0 14px}
 .bonus-h{display:flex;align-items:flex-start;gap:8px;color:var(--bonus-head);font-size:15px;line-height:1.3}

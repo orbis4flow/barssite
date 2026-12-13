@@ -288,7 +288,9 @@
   function currentPage() { return document.body.getAttribute('data-page') || 'trade'; }
 
   /* ---------- theme ---------- */
-  var THEME_KEY = 'nexas.theme';
+  /* v2: a new key, so a light choice saved before dark became the
+     default does not keep anyone on light. */
+  var THEME_KEY = 'nexas.theme.v2';
   /* Dark is the product's default. Light is opt-in and, once chosen,
      remembered, so a new visitor always arrives in dark. */
   function storedTheme() {
