@@ -30,7 +30,7 @@
     var cfg = window.NEX_CHART || {};
     this.type = cfg.type || 'line';      /* line | candle */
     this.minutes = cfg.minutes || 1;     /* minutes per candle, never under 1 */
-    this.spacing = cfg.spacing || 10;    /* px per candle */
+    this.spacing = cfg.spacing || 15;    /* px per candle */
     this.count = cfg.count || 120;       /* visible points, line mode */
     window.NexChartLive = this;
     this.offset = 0;           /* bars (or points) scrolled back from the live edge */
@@ -126,7 +126,7 @@
   Chart.prototype.reset = function () {
     var cfg = window.NEX_CHART || {};
     this.count = cfg.count || 120;
-    this.spacing = cfg.spacing || 10;
+    this.spacing = cfg.spacing || 15;
     this.offset = 0; this.dirty = true;
   };
 
@@ -215,8 +215,8 @@
     }
     ctx.textAlign = 'left';
 
-    /* the bars: body about three quarters of the slot, wick 1px */
-    var bw = Math.max(1, Math.round(sp * 0.74));
+    /* the bars: body four fifths of the slot, wick 1px */
+    var bw = Math.max(1, Math.round(sp * 0.8));
     var up = css('--candle-up') || css('--pos'), dn = css('--candle-down') || css('--neg');
     for (i = 0; i < bars.length; i++) {
       var c = bars[i], cx = Math.round(X(i));
