@@ -5595,14 +5595,18 @@ html:root[data-theme="dark"] body .chart-sky{opacity:.025!important}
 /* ---- Buy / Sell: the word alone, centred ---- */
 html:root body .tbtn:not(.stop) .t{font-size:17px;font-weight:700;letter-spacing:.01em}
 
-/* ---- buy / sell pressure: the green and red bar over the buttons ---- */
-.press{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:11.5px;font-weight:700}
-.press-b{color:var(--candle-up);min-width:34px}
-.press-s{color:var(--candle-down);min-width:34px;text-align:right}
-.press-track{flex:1;height:6px;border-radius:999px;background:var(--candle-down);overflow:hidden;position:relative}
-.press-track i{display:block;height:100%;background:var(--candle-up);border-radius:999px 0 0 999px;
-  transition:width .9s ease-out;box-shadow:2px 0 0 rgba(255,255,255,.85)}
-@media (prefers-reduced-motion:reduce){.press-track i{transition:none}}
+/* ---- buy / sell pressure: a slim green-over-red column on the right
+   of the chart, buy share on top, sell share underneath ---- */
+.chart-body{display:flex;align-items:stretch;position:relative;z-index:1}
+html:root body .chart-body #chart{flex:1;min-width:0;width:auto}
+.press-v{flex:none;width:30px;display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:6px 0 26px;font-size:10px;font-weight:700;line-height:1;user-select:none}
+.press-v .press-b{color:var(--candle-up)}
+.press-v .press-s{color:var(--candle-down)}
+.press-v .press-track{flex:1;width:6px;border-radius:999px;background:var(--candle-down);overflow:hidden;position:relative}
+.press-v .press-track i{position:absolute;top:0;left:0;right:0;display:block;background:var(--candle-up);
+  transition:height .9s ease-out;box-shadow:0 2px 0 rgba(255,255,255,.85)}
+@media (prefers-reduced-motion:reduce){.press-v .press-track i{transition:none}}
 
 /* ---- first-deposit bonus card, in the deposit sheet ---- */
 :root,:root[data-theme="light"]{
@@ -5634,3 +5638,5 @@ html:root body .bonus-tier.on{background:var(--bonus-on);border-color:var(--bonu
 .bonus-note{margin-top:10px;padding:9px 11px;border:1px dashed var(--bonus-line);border-radius:10px;
   font-size:12.5px;line-height:1.45;color:var(--bonus-ink)}
 .bonus-note b{font-weight:800}
+/* the wrapper takes the stretch the canvas used to take on desktop */
+@media (min-width:900px){.terminal .chart-pin .chart-body{flex:1;min-height:0}}

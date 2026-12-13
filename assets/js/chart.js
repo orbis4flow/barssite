@@ -385,7 +385,8 @@
     var cfg = window.NEX_CHART;
     if (!cfg || cfg.type !== 'candle') return;
     var canvas = document.getElementById('chart');
-    var head = canvas && canvas.parentNode.querySelector('.chart-head');
+    var card = canvas && canvas.closest('.chart-card');
+    var head = card && card.querySelector('.chart-head');
     if (!head || document.getElementById('tfRow')) return;
     var sizes = [1, 5, 15];
     var row = document.createElement('div');

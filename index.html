@@ -38,7 +38,7 @@ document.documentElement.setAttribute('data-oauth','');}catch(e){}</script>
 <meta name="theme-color" content="#0A0F1C">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/css/app.css?v=2026121303">
+<link rel="stylesheet" href="assets/css/app.css?v=2026121304">
 </head>
 <body data-page="trade" data-chrome="app">
 <div class="app">
@@ -58,7 +58,15 @@ document.documentElement.setAttribute('data-oauth','');}catch(e){}</script>
             <div class="chart-inst" id="chartInst"></div>
             <div class="inst-live" id="instLive"></div>
           </div>
-          <canvas id="chart" aria-label="Price chart"></canvas>
+          <div class="chart-body">
+            <canvas id="chart" aria-label="Price chart"></canvas>
+            <div class="press-v" id="press" role="img" aria-label="Buy pressure 50%, sell pressure 50%"
+                 title="How far the current one-minute candle has moved, against the last twenty">
+              <span class="press-b num">50%</span>
+              <span class="press-track"><i style="height:50%"></i></span>
+              <span class="press-s num">50%</span>
+            </div>
+          </div>
           <div class="chart-tools">
             <button data-zoom="in" aria-label="Zoom in">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
@@ -92,15 +100,15 @@ document.documentElement.setAttribute('data-oauth','');}catch(e){}</script>
     </div>
   </main>
 </div>
-<script src="assets/js/config.js?v=2026121303"></script>
-<script src="assets/js/countries.js?v=2026121303"></script>
-<script src="assets/js/net.js?v=2026121303"></script>
-<script src="assets/js/format.js?v=2026121303"></script>
-<script src="assets/js/api.js?v=2026121303"></script>
-<script src="assets/js/chart.js?v=2026121303"></script>
-<script src="assets/js/modals.js?v=2026121303"></script>
-<script src="assets/js/trade.js?v=2026121303"></script>
-<script src="assets/js/tour.js?v=2026121303"></script>
-<script src="assets/js/app.js?v=2026121303"></script>
+<script src="assets/js/config.js?v=2026121304"></script>
+<script src="assets/js/countries.js?v=2026121304"></script>
+<script src="assets/js/net.js?v=2026121304"></script>
+<script src="assets/js/format.js?v=2026121304"></script>
+<script src="assets/js/api.js?v=2026121304"></script>
+<script src="assets/js/chart.js?v=2026121304"></script>
+<script src="assets/js/modals.js?v=2026121304"></script>
+<script src="assets/js/trade.js?v=2026121304"></script>
+<script src="assets/js/tour.js?v=2026121304"></script>
+<script src="assets/js/app.js?v=2026121304"></script>
 </body>
 </html>

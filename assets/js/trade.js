@@ -472,7 +472,7 @@
   }
 
   /* ---------- buy / sell pressure ----------
-     The green and red bar over the two buttons. It is not a count of
+     The green and red column on the right of the chart. It is not a count of
      other traders, and it does not say it is: it is how far the
      current one-minute candle has moved from its open, measured
      against the typical size of the last twenty candles. Up strongly,
@@ -493,21 +493,12 @@
     press = Math.max(6, Math.min(94, press));
     return Math.round(press);
   }
-  function pressMarkup() {
-    var b = Math.round(press), s = 100 - b;
-    return '<div class="press" id="press" role="img" aria-label="Buy pressure ' + b + '%, sell pressure ' + s + '%" ' +
-        'title="How far the current one-minute candle has moved, against the last twenty">' +
-      '<span class="press-b num">' + b + '%</span>' +
-      '<span class="press-track"><i style="width:' + b + '%"></i></span>' +
-      '<span class="press-s num">' + s + '%</span>' +
-    '</div>';
-  }
   /* In place, every tick: the dock is not rebuilt for this. */
   function updatePress() {
     var b = stepPress(), s = 100 - b;
     var box = document.getElementById('press');
     if (!box) return;
-    box.querySelector('i').style.width = b + '%';
+    box.querySelector('i').style.height = b + '%';
     box.querySelector('.press-b').textContent = b + '%';
     box.querySelector('.press-s').textContent = s + '%';
     box.setAttribute('aria-label', 'Buy pressure ' + b + '%, sell pressure ' + s + '%');
@@ -520,7 +511,7 @@
     for (var i = 0; i < sides.length; i++) if (runningOn(sides[i][0])) busy = true;
     if (S.run) busy = true;
 
-    html(el.dock, pressMarkup() +
+    html(el.dock,
       '<div class="trade-actions">' + sides.map(function (sd, i) {
         var live = runningOn(sd[0]);
         var isRun = S.run && S.run.side === sd[0];
