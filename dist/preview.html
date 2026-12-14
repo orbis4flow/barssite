@@ -7186,7 +7186,7 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 15 };
        min are USD, like S.stake. KSh 130 keeps the floor just over the
        one dollar the server takes. */
     var r = COUNTRIES.KE.rate;
-    return { step: 10, chips: [50, 100, 250, 500, 1000], start: 200 / r, min: 130 / r };
+    return { step: 10, chips: [200, 500, 1000, 2000, 5000], start: 200 / r, min: 200 / r };
   }
 
   /* What the stake field is denominated in, kept as a function so the
@@ -7201,7 +7201,7 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 15 };
   /* The smallest payout and the smallest deposit, both in dollars like
      everything else on screen. The rail converts; the customer does not
      have to. */
-  function minWithdrawDisplay() { return 1300; }
+  function minWithdrawDisplay() { return 500; }
   function minWithdrawUsd() { return minWithdrawDisplay() / COUNTRIES.KE.rate; }
   /* KSh 300, the smallest deposit. */
   function minDepositDisplay() { return 300; }
@@ -7431,8 +7431,9 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 15 };
      The seeded hours are walked tick by tick at each series' own rate,
      so a seeded bar has the same range as a live one rather than being
      drawn in some other shape and handing over a visible seam. */
-  var CANDLE_MS = 60000;
-  var CANDLE_HIST = 360;        /* six hours: 72 bars at five minutes */
+  /* A bar forms in 30 seconds. Every timeframe is a multiple of this. */
+  var CANDLE_MS = 30000;
+  var CANDLE_HIST = 720;        /* six hours of 30-second bars */
   var candles = {};             /* symbol -> [{t, o, h, l, c}] */
 
   function foldCandle(list, t, price) {
@@ -8679,12 +8680,14 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 15 };
     var card = canvas && canvas.closest('.chart-card');
     var head = card && card.querySelector('.chart-head');
     if (!head || document.getElementById('tfRow')) return;
-    var sizes = [1, 5, 15];
+    /* In units of one base bar (30 seconds): 30s, 1m, 5m, 15m. */
+    var sizes = [1, 2, 10, 30];
+    function tfLabel(n) { return n === 1 ? '30s' : (n / 2) + 'm'; }
     var row = document.createElement('div');
     row.className = 'tf'; row.id = 'tfRow';
     row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Candle timeframe');
     row.innerHTML = sizes.map(function (n) {
-      return '<button type="button" data-min="' + n + '"' + (n === (cfg.minutes || 1) ? ' class="active"' : '') + '>' + n + 'm</button>';
+      return '<button type="button" data-min="' + n + '"' + (n === (cfg.minutes || 1) ? ' class="active"' : '') + '>' + tfLabel(n) + '</button>';
     }).join('');
     head.parentNode.insertBefore(row, head.nextSibling);
     row.addEventListener('click', function (e) {
@@ -10170,7 +10173,7 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 15 };
        somebody arriving at a scanner-driven terminal is there to let it
        run, and defaulting to the mode that does nothing on its own made
        them set it up twice. */
-    mode: 'auto',           /* auto | manual */
+    mode: 'manual',         /* auto | manual. Auto UI is hidden for now (pesaflux-style) */
     error: null,
     run: null
   };
@@ -10507,7 +10510,7 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 15 };
     /* The three targets are the rules an automated run stops on. In
        manual mode there is no run to stop, so they were three fields
        that did nothing sitting above the one control that does. */
-    var targets = S.mode === 'auto' ? targetsRow(auto) : '';
+    var targets = '';
 
     /* A ticket loaded from the scanner arrives with no card: the market,
        contract and digit it set are already on the screen. */
@@ -10526,13 +10529,6 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 15 };
     html(el.panel,
       copyRow +
       scanRow +
-      '<div class="seg" id="modeSeg">' +
-        /* The label is wrapped because the capsule behind it is an
-           absolutely positioned pseudo-element, which would otherwise
-           paint over a bare text node. */
-        '<button data-mode="auto" class="' + (S.mode === 'auto' ? 'active' : '') + '"><span>Auto</span></button>' +
-        '<button data-mode="manual" class="' + (S.mode === 'manual' ? 'active' : '') + '"><span>Manual</span></button>' +
-      '</div>' +
       /* Stake first: it is the field that gets touched on every single
          trade, and it was below three that are set once and left. */
       '<div class="stake-block">' +
@@ -12195,8 +12191,7 @@ window.NEX_CHART = { type: 'candle', minutes: 1, spacing: 15 };
       targets: ['#panel', '#modeSeg'],
       icon: 'sliders',
       title: 'Set your stake and trade',
-      body: 'Manual places a single trade. Auto keeps trading until it reaches your ' +
-        'target profit or stop loss. Set the stake, then press a side at the bottom.'
+      body: 'Set the stake, then press a side at the bottom to place a trade.'
     },
     {
       targets: ['.rail [data-open="verify"]', '#menuBtn'],

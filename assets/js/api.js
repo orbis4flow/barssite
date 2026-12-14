@@ -242,7 +242,7 @@
   /* The smallest payout and the smallest deposit, both in dollars like
      everything else on screen. The rail converts; the customer does not
      have to. */
-  function minWithdrawDisplay() { return 1300; }
+  function minWithdrawDisplay() { return 500; }
   function minWithdrawUsd() { return minWithdrawDisplay() / COUNTRIES.KE.rate; }
   /* KSh 300, the smallest deposit. */
   function minDepositDisplay() { return 300; }
@@ -472,8 +472,9 @@
      The seeded hours are walked tick by tick at each series' own rate,
      so a seeded bar has the same range as a live one rather than being
      drawn in some other shape and handing over a visible seam. */
-  var CANDLE_MS = 60000;
-  var CANDLE_HIST = 360;        /* six hours: 72 bars at five minutes */
+  /* A bar forms in 30 seconds. Every timeframe is a multiple of this. */
+  var CANDLE_MS = 30000;
+  var CANDLE_HIST = 720;        /* six hours of 30-second bars */
   var candles = {};             /* symbol -> [{t, o, h, l, c}] */
 
   function foldCandle(list, t, price) {

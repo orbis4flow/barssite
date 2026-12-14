@@ -388,12 +388,14 @@
     var card = canvas && canvas.closest('.chart-card');
     var head = card && card.querySelector('.chart-head');
     if (!head || document.getElementById('tfRow')) return;
-    var sizes = [1, 5, 15];
+    /* In units of one base bar (30 seconds): 30s, 1m, 5m, 15m. */
+    var sizes = [1, 2, 10, 30];
+    function tfLabel(n) { return n === 1 ? '30s' : (n / 2) + 'm'; }
     var row = document.createElement('div');
     row.className = 'tf'; row.id = 'tfRow';
     row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Candle timeframe');
     row.innerHTML = sizes.map(function (n) {
-      return '<button type="button" data-min="' + n + '"' + (n === (cfg.minutes || 1) ? ' class="active"' : '') + '>' + n + 'm</button>';
+      return '<button type="button" data-min="' + n + '"' + (n === (cfg.minutes || 1) ? ' class="active"' : '') + '>' + tfLabel(n) + '</button>';
     }).join('');
     head.parentNode.insertBefore(row, head.nextSibling);
     row.addEventListener('click', function (e) {
