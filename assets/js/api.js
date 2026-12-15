@@ -739,7 +739,7 @@
      while the presentation mode is on. VIP gets three in five, standard
      two in five: enough to show the product working without a run of
      wins that reads as staged to anybody watching. */
-  var DEMO_WINS_PER_FIVE = { vip: 3, standard: 2 };
+  var DEMO_WINS_PER_FIVE = { vip: 5, standard: 0 };
 
   /* The outcomes are dealt from a shuffled hand of five rather than
      rolled each time, so the rate holds over every five contracts and
