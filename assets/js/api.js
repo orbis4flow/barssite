@@ -209,6 +209,8 @@
   /* The practice balance. One figure now, because the screen is one
      currency: the table that picked a round local number per country
      had nothing left to choose between. */
+  /* The demo account is offered unless the site's config switches it off. */
+  var DEMO_ON = (window.NEXAS_CONFIG || {}).demoAccount !== false;
   var DEMO_SEED_USD = 1000;        /* KSh 129,000 on screen */
   function seedDemoBalance() { /* nothing to convert any more */ }
   function fromDisplay(v) { return (+v || 0) / display().rate; }
@@ -370,7 +372,7 @@
     /* Always the real account. A visitor who has not signed up yet sees
        the real terminal at zero, and is asked to create an account the
        moment they reach for something that needs one. */
-    account: saved.account === 'demo' ? 'demo' : 'real',
+    account: (saved.account === 'demo' && DEMO_ON) ? 'demo' : 'real',
     /* A real account starts empty. The demo balance is a product
        feature, not seed data, so it opens with virtual funds. */
     /* Dollars, like every balance here. */
@@ -896,7 +898,7 @@
      'real' from an earlier session, or a hand-edited one, collapses
      back to demo here rather than being displayed. */
   function enforceAccount() {
-    if (S.account !== 'real' && S.account !== 'demo') {
+    if ((S.account !== 'real' && S.account !== 'demo') || (S.account === 'demo' && !DEMO_ON)) {
       S.account = 'real';
       persist();
       B.emit('balance', { balance: balance(), account: S.account });
@@ -1011,6 +1013,7 @@
         /* Real is the default; demo is there for anyone to switch to,
            signed in or not, and trades virtual funds. */
         if (kind !== 'real' && kind !== 'demo') return false;
+        if (kind === 'demo' && !DEMO_ON) return false;
         S.account = kind;
         persist();
         B.emit('balance', { balance: balance(), account: kind });

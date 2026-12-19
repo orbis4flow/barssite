@@ -416,7 +416,8 @@
               (canReal
                 ? row('real', 'Real', cur + ' · live funds', F().amount(b.real), 'US')
                 : row('real', 'Real', 'Create an account to trade real funds', 'Sign up', 'US')) +
-              row('demo', 'Demo', cur + ' · practice funds', F().amount(b.demo), 'US') +
+              (((window.NEXAS_CONFIG || {}).demoAccount === false) ? '' :
+                row('demo', 'Demo', cur + ' · practice funds', F().amount(b.demo), 'US')) +
             '</div><p class="hint" style="margin:14px 2px 0">' +
               (canReal
                 ? 'Open positions stay with the account they were taken on.'

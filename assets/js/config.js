@@ -17,6 +17,10 @@ window.NEXAS_CONFIG = {
      backend, so accounts, balances and payments are shared. */
   apiBase: 'https://sitesbackend.onrender.com',
 
+  /* false hides the demo account: only the real one is offered, and a
+     demo choice saved in the browser is put back to real. */
+  demoAccount: false,
+
   /* Supabase project. The publishable key is bound by row level
      security and is safe to ship in a browser. The service-role key
      must never appear in a file like this. */
